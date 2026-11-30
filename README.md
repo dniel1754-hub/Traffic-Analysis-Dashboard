@@ -49,7 +49,7 @@ The dashboard will automatically open in your default browser at `http://localho
 ### 2. 🔄 HTTP Transaction Reconstruction (Sections 27–29)
 - **Automated Request/Response Pairing (Sec. 27):** Matches HTTP requests and responses over the same TCP 4-tuple stream (`Client_IP:Client_Port <-> Server_IP:Server_Port`), including support for Keep-Alive queues and raw payload parsing.
 - **Full Transactions Table (Sec. 28):** Displays `Method`, `Host`, `URI`, `Source IP`, `Src Port`, `Dest IP`, `Dst Port`, `Status Code`, `Response Time (ms)`, `Request Frame #`, and `Response Frame #`.
-- **Deep Transaction & Stream Inspector (Sec. 29):** Select any transaction to view all fields required in the manual Wireshark section:
+- **Deep Transaction & Stream Inspector (Sec. 29):** Select any transaction (click its row in the table, or use the dropdown) to view all fields required in the manual Wireshark section:
   - **Request:** Frame #, Timestamp, Method, HTTP Version, Host, URI, Client IP:Port, User-Agent, and sent POST/Form parameters (Body).
   - **Response:** Frame #, Timestamp, Delta Response Time (ms), Status Code, Server IP, Server header, Content-Type, Content-Length, and TCP segment count.
   - **Follow HTTP Stream:** Expandable viewer showing the complete raw HTTP Request and Response payloads side-by-side.
@@ -70,7 +70,23 @@ The dashboard will automatically open in your default browser at `http://localho
 
 ## 📁 Project Structure
 ```text
-├── app.py              # Main Streamlit dashboard & Scapy analysis engine
-├── requirements.txt    # Required Python packages
+├── app.py              # Entry point: puts the UI sections together (run with `streamlit run app.py`)
+├── config.py           # Constants: ports, display/AI limits, Gemini model names
+├── pcap_loader.py      # Reads the capture file and caches the analysis (st.cache_data)
+├── packet_analysis.py  # get_ip_addresses, get_protocol_name, per-packet table, IP & protocol counts
+├── http_analysis.py    # parse_raw_http_headers, extract_http_transactions (request/response matching)
+├── ai_assistant.py     # build_packet_summary (AI context) and ask_ai (Gemini call)
+├── ui/
+│   ├── overview.py     # Sections 23–26: general info, endpoints & protocols, charts & filter
+│   ├── transactions.py # Sections 27–29: transactions table, selected transaction, HTTP stream
+│   ├── insights.py     # Creativity: response times & errors, HTTP vs HTTPS, report export
+│   └── ai_panel.py     # Sections 30–34: AI questions with evidence
+├── requirements.txt    # Pinned Python packages (tested versions)
 └── README.md           # Setup instructions and assignment documentation
 ```
+
+### ⚡ Performance (Caching)
+Streamlit re-runs the script on every interaction. The capture is parsed **once per file**:
+`pcap_loader.analyze_capture()` is cached by the file's SHA-256 hash and computes the packet table,
+protocol of each packet, IP counts, HTTP transactions and the AI frame summary in one pass.
+Selecting a transaction or changing a filter only reads the cached result.
