@@ -376,7 +376,7 @@ def build_packet_summary(packets, transactions, selected_transaction=None):
     return "\n".join(summary_lines)
 
 
-def ask_ai(question, context, api_key, model_name="gemini-2.5-flash"):
+def ask_ai(question, context, api_key, model_name="gemini-3.8-flash"):
     """
     Sends the user's question and extracted PCAP summary to Gemini AI.
     Forces the model to provide verifiable evidence (Frames, Timestamps, IPs).
@@ -791,12 +791,11 @@ if uploaded_file is not None:
             type="password",
             help="Get a key from Google AI Studio (do NOT hardcode or submit your API key in the ZIP!)"
         )
-   with ai_col2:
+    with ai_col2:
         model_choice = st.selectbox(
             "🧠 Gemini Model:",
-            ["gemini-3.8-flash", "gemini-2.5-flash", "gemini-2.0-flash"],
+            ["gemini-3.8-flash", "gemini-3.7-flash", "gemini-2.5-flash"],
             index=0
-        )
         )
 
     # Quick-select sample questions (Directly supports Section 31 & 33!)
