@@ -53,3 +53,6 @@ DEFAULT_GEMINI_MODEL = GEMINI_MODELS[0]
 TIME_FORMAT = "%H:%M:%S.%f"
 DATETIME_FORMAT = "%Y-%m-%d %H:%M:%S.%f"
 MILLISECONDS_PER_SECOND = 1000
+
+# ── V2: flow features (Assignment 2, Sections 12-13) ──
+FLOW_FEATURE_PACKETS = 30             # Features are computed on the first N packets of a flow

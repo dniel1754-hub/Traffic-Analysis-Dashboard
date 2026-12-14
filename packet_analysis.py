@@ -101,7 +101,11 @@ def count_endpoint_ips(packets_df):
     Returns a Counter sorted by most_common().
     """
     with_ip = packets_df[packets_df["src_ip"] != NOT_AVAILABLE]
-    return Counter(with_ip["src_ip"]) + Counter(with_ip["dst_ip"])
+    # A packet whose source and destination are the SAME address (e.g. loopback
+    # 127.0.0.1 -> 127.0.0.1) involves that IP once, not twice - otherwise the
+    # "Share of Capture" column could go above 100%.
+    different_dst = with_ip[with_ip["dst_ip"] != with_ip["src_ip"]]
+    return Counter(with_ip["src_ip"]) + Counter(different_dst["dst_ip"])
 
 
 def count_protocols(packets_df):

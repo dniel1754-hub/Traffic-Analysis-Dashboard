@@ -20,6 +20,7 @@ from scapy.all import rdpcap
 
 from ai_assistant import describe_packet
 from config import AI_MAX_PACKETS_IN_CONTEXT
+from flow_analysis import extract_flows
 from http_analysis import extract_http_transactions
 from packet_analysis import build_packets_dataframe, count_endpoint_ips, count_protocols
 
@@ -35,6 +36,8 @@ class CaptureData:
     ip_counts: Counter                       # IP address -> number of packets it appears in
     protocol_counts: Counter                 # Protocol -> number of packets
     packet_detail_lines: list = field(default_factory=list)  # Frame-level lines for the AI
+    flows: list = field(default_factory=list)                # V2: TCP/UDP flows (flow_analysis.Flow)
+    non_flow_packets: int = 0                                # V2: packets that are not TCP/UDP (ARP, ICMP, ...)
 
     @property
     def packet_count(self):
@@ -92,12 +95,16 @@ def analyze_capture(file_hash, file_ext, _file_bytes):
         for packet, row in zip(packets[:AI_MAX_PACKETS_IN_CONTEXT], packets_df.itertuples())
     ]
 
+    flows, non_flow_packets = extract_flows(packets)
+
     return CaptureData(
         packets_df=packets_df,
         transactions=extract_http_transactions(packets),
         ip_counts=count_endpoint_ips(packets_df),
         protocol_counts=count_protocols(packets_df),
         packet_detail_lines=packet_detail_lines,
+        flows=flows,
+        non_flow_packets=non_flow_packets,
     )
 
 
