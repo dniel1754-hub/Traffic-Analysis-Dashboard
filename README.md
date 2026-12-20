@@ -10,7 +10,9 @@ Developed for **Assignment 1 (Part C - Sections 23–34 & Creativity)** to autom
 ## 🚀 Quick Start & Installation Guide
 
 ### 1. Prerequisites
-- **Python 3.10+** installed on your system.
+- **Python 3.12** installed on your system (tested with 3.12). Check with `python --version`.
+  Python 3.10 will **not** work: the pinned packages in `requirements.txt` (Streamlit 1.67, pandas 3.1,
+  google-genai) need Python 3.11 or newer, and the NumPy version they install needs 3.12.
 - **Npcap** (on Windows) or **libpcap** (on Linux/macOS) — automatically included if Wireshark is installed.
 
 ### 2. Installation
@@ -21,6 +23,9 @@ Developed for **Assignment 1 (Part C - Sections 23–34 & Creativity)** to autom
      python -m venv .venv
      .venv\Scripts\activate
      ```
+     If PowerShell refuses to run the activation script, skip activation and use
+     `.venv\Scripts\python -m pip install -r requirements.txt` and
+     `.venv\Scripts\python -m streamlit run app.py` instead.
    - **Linux / macOS / WSL:**
      ```bash
      python3 -m venv .venv
